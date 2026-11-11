@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@insightflow/shared": "workspace:*",
     "cors": "^2.8.6",
     "express": "^5.3.0",
     "helmet": "^8.3.0"
