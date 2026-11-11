@@ -1,0 +1,16 @@
+{
+  "name": "@insightflow/worker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "InsightFlow AI background worker",
+  "main": "dist/worker.js",
+  "scripts": {
+    "dev": "tsx watch src/worker.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
