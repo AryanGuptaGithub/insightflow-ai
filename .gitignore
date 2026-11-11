@@ -1,0 +1,38 @@
+# Dependencies 
+node_modules/
+
+# Build output
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+
+# Environment Variables (Never commit secrets)
+.env
+.env.*
+!.env.example
+
+#logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Testing
+coverage/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+
+# Local data (Docker volumes, uploads)
+.data/
+tmp/
+
+
+

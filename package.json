@@ -1,0 +1,12 @@
+{
+  "name": "insightflow-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI-powered multi-tenent customer intelligence platform",
+  "packageManager": "pnpm@11.1.3",
+  "engines": {
+      "node": ">=20"
+  },
+  "scripts": {}
+}
+
