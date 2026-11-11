@@ -17,8 +17,8 @@ Legend: [x] done, [ ] pending
 - [x] 1.2 Create `.gitignore`
 - [x] 1.2 Create `.gitattributes`
 - [x] 1.2 Run `pnpm install` and verify `git status`
-- [ ] 1.3 Create `apps/` and `packages/` folders
-- [ ] 1.3 First commit
+- [x] 1.3 Create `apps/` and `packages/` folders
+- [x] 1.3 First commit
 - [ ] 1.4 Initialize Express API (`apps/api`)
 - [ ] 1.5 Initialize worker (`apps/worker`)
 - [ ] 1.6 Initialize shared packages (`database`, `ai`, `shared`, `config`)
