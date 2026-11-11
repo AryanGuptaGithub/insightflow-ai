@@ -7,6 +7,9 @@
   "engines": {
       "node": ">=20"
   },
-  "scripts": {}
+  "scripts": {
+    "dev:api": "pnpm --filter @insightflow/api dev",
+    "typecheck": "pnpm -r typecheck"
+  }
 }
 
