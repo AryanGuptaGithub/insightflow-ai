@@ -19,10 +19,10 @@ Legend: [x] done, [ ] pending
 - [x] 1.2 Run `pnpm install` and verify `git status`
 - [x] 1.3 Create `apps/` and `packages/` folders
 - [x] 1.3 First commit
-- [ ] 1.4 Initialize Express API (`apps/api`)
-- [ ] 1.5 Initialize worker (`apps/worker`)
-- [ ] 1.6 Initialize shared packages (`database`, `ai`, `shared`, `config`)
-- [ ] 1.7 Initialize Next.js frontend (`apps/web`)
+- [x] 1.4 Initialize Express API (`apps/api`)
+- [x] 1.5 Initialize worker (`apps/worker`)
+- [x] 1.6 Initialize shared packages (`database`, `ai`, `shared`, `config`)
+- [x] 1.7 Initialize Next.js frontend (`apps/web`)
 
 ### Task 2: Infrastructure
 - [ ] Docker Compose (PostgreSQL + Redis)
