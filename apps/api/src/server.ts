@@ -4,6 +4,8 @@ import helmet from "helmet";
 
 import type { ApiSuccess } from "@insightflow/shared";
 
+import {env} from "./config/env";
+
 const app = express();
 const port = 4000;
 
@@ -30,8 +32,8 @@ app.get("/api/v1/health", (_req, res) => {
 })
 
 
-app.listen(port, () => {
-    console.log(`API listening at http://localhost:${port}`);
+app.listen(env.PORT, () => {
+    console.log(`API listening at http://localhost:${env.PORT} (${env.NODE_ENV})`);
 });
 
 
