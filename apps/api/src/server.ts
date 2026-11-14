@@ -14,7 +14,16 @@ const port = 4000;
 app.use(helmet());
 app.use(cors());
 app.use(express.json());
-app.use(pinoHttp({logger}));
+app.use(
+    pinoHttp(
+    {
+        logger, 
+        serializers:{
+            req: (req) => ({id: req.id, method: req.method, url: req.url}),
+            res: (res) => ({ statusCode: res.statusCode }),
+        },
+    }),
+);
 
 // app.get("/api/v1/health", (_req, res) => {
 //     res.json({
