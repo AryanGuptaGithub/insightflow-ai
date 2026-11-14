@@ -25,9 +25,9 @@ Legend: [x] done, [ ] pending
 - [x] 1.7 Initialize Next.js frontend (`apps/web`)
 
 ### Task 2: Infrastructure
-- [ ] Docker Compose (PostgreSQL + Redis)
-- [ ] Environment validation (Zod)
-- [ ] Pino logging
+- [x] Docker Compose (PostgreSQL + Redis)
+- [x] Environment validation (Zod)
+- [x] Pino logging
 
 ### Task 3: Database
 - [ ] Prisma setup
