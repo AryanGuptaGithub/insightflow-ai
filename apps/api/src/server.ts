@@ -1,8 +1,10 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-
+import pinoHttp from "pino-http";
+import {logger} from "./config/logger";
 import type { ApiSuccess } from "@insightflow/shared";
+
 
 import {env} from "./config/env";
 
@@ -12,6 +14,7 @@ const port = 4000;
 app.use(helmet());
 app.use(cors());
 app.use(express.json());
+app.use(pinoHttp({logger}));
 
 // app.get("/api/v1/health", (_req, res) => {
 //     res.json({
@@ -33,7 +36,7 @@ app.get("/api/v1/health", (_req, res) => {
 
 
 app.listen(env.PORT, () => {
-    console.log(`API listening at http://localhost:${env.PORT} (${env.NODE_ENV})`);
+    logger.info({port: env.PORT, nodeEnv: env.NODE_ENV}, "API listening");
 });
 
 
