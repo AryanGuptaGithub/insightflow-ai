@@ -6,10 +6,17 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:validate": "prisma validate",
+    "db:generate": "prisma generate --no-hints",
+    "db:migrate": "prisma migrate dev"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
+    "prisma": "7.10.1",
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@prisma/client": "7.10.1"
   }
 }
