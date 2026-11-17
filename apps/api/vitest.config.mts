@@ -8,6 +8,7 @@ export default defineConfig({
             PORT: "4001",
             DATABASE_URL: "postgresql://test:test@localhost:5433/test",
             REDIS_URL: "redis://localhost:6378",
+            JWT_ACCESS_SECRET: "test-secret-test-secret-test-secret-123",
         },
     },
 });
