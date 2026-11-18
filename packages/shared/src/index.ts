@@ -1,3 +1,7 @@
+
+
+export * from "./auth";
+
 export interface ApiSuccess<T>{
     success: true;
     message: string;
@@ -16,5 +20,7 @@ export interface ApiError{
         code: string;
     };
 }
+
+
 
 export type ApiResponse<T> = ApiSuccess<T> | ApiError;
