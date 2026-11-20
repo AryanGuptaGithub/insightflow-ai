@@ -79,4 +79,55 @@ describe("POST /api/v1/auth/login", () => {
 });
 
 
+const cookieOf = (res: request.Response): string => {
+  const raw = res.headers["set-cookie"] as unknown as string[] | undefined;
+  const c = raw?.find((x) => x.startsWith("refresh_token="));
+  if (!c) throw new Error("no refresh cookie");
+  return c.split(";")[0];
+};
+
+describe("refresh tokens", () => {
+  it("sets an HttpOnly cookie and keeps the token out of the body", async () => {
+    const res = await request(app).post("/api/v1/auth/register").send(user);
+    const raw = res.headers["set-cookie"] as unknown as string[];
+    expect(raw.join(";")).toContain("HttpOnly");
+    expect(JSON.stringify(res.body)).not.toContain("refreshToken");
+  });
+
+  it("rotates the token on refresh", async () => {
+    const reg = await request(app).post("/api/v1/auth/register").send(user);
+    const first = cookieOf(reg);
+    const res = await request(app).post("/api/v1/auth/refresh").set("Cookie", first);
+    expect(res.status).toBe(200);
+    expect(res.body.data.accessToken).toBeTruthy();
+    expect(cookieOf(res)).not.toBe(first);
+  });
+
+  it("revokes the whole family when an old token is reused", async () => {
+    const reg = await request(app).post("/api/v1/auth/register").send(user);
+    const first = cookieOf(reg);
+    const rotated = await request(app).post("/api/v1/auth/refresh").set("Cookie", first);
+    const second = cookieOf(rotated);
+
+    const reuse = await request(app).post("/api/v1/auth/refresh").set("Cookie", first);
+    expect(reuse.status).toBe(401);
+
+    const afterTheft = await request(app).post("/api/v1/auth/refresh").set("Cookie", second);
+    expect(afterTheft.status).toBe(401);
+  });
+
+  it("rejects a refresh without a cookie", async () => {
+    const res = await request(app).post("/api/v1/auth/refresh");
+    expect(res.status).toBe(401);
+  });
+
+  it("logout invalidates the refresh token", async () => {
+    const reg = await request(app).post("/api/v1/auth/register").send(user);
+    const cookie = cookieOf(reg);
+    const out = await request(app).post("/api/v1/auth/logout").set("Cookie", cookie);
+    expect(out.status).toBe(200);
+    const res = await request(app).post("/api/v1/auth/refresh").set("Cookie", cookie);
+    expect(res.status).toBe(401);
+  });
+});
 
