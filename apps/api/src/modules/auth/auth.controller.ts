@@ -3,6 +3,7 @@ import type { ApiSuccess } from "@insightflow/shared";
 import { authService } from "./auth.service";
 import { env } from "../../config/env";
 
+
 const REFRESH_COOKIE = "refresh_token";
 
 
@@ -23,7 +24,8 @@ const setRefreshCookie = (res: Response, token: string): void => {
 export const authController = {
     
     async register(req: Request, res: Response): Promise<void> {
-        const result = await authService.register(req.body);
+        const {refreshToken, ...result} = await authService.register(req.body);
+        setRefreshCookie(res, refreshToken);
         const body: ApiSuccess<typeof result> = {
             success: true,
             message: "Account created successfully",
@@ -32,8 +34,10 @@ export const authController = {
         res.status(201).json(body);
     },
 
+
     async login(req: Request, res: Response): Promise<void> {
-        const result = await authService.login(req.body);
+        const {refreshToken , ...result} = await authService.login(req.body);
+        setRefreshCookie(res, refreshToken);
         const body: ApiSuccess<typeof result> = {
             success: true,
             message: "Logged in successfully",
@@ -41,6 +45,7 @@ export const authController = {
         };
         res.status(200).json(body);
     },
+
 
 
     async refresh(req: Request, res: Response): Promise<void> {
