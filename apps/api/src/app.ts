@@ -7,6 +7,7 @@ import {logger} from "./config/logger";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler";
 import { timeStamp } from "console";
 
+import {authRouter} from "./modules/auth/auth.routes";
 
 export const app = express();
 
@@ -22,6 +23,10 @@ app.use(
         },
     }),
 );
+
+
+app.use("/api/v1/auth", authRouter);
+
 
 app.get("/api/v1/health", (_req, res) => {
    const body: ApiSuccess<{ status: string; timestamp: string }> = {
