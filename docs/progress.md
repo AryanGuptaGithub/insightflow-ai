@@ -46,7 +46,7 @@ Legend: [x] done, [ ] pending
 - [x] 4.2 Password hashing (Argon2id)
 - [x] 4.3 JWT access tokens
 - [x] 4.4 Register / login endpoints
-- [ ] 4.5 Refresh token rotation + logout
+- [x] 4.5 Refresh token rotation + logout
 - [ ] 4.6 Auth middleware + `GET /auth/me`
 - [ ] 4.7 Auth tests
 
