@@ -22,7 +22,7 @@ export const authController = {
             message: "Logged in successfully",
             data: result,
         };
-        res.status(201).json(body);
+        res.status(200).json(body);
     },
 
 

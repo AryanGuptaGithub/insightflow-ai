@@ -38,14 +38,14 @@ Legend: [x] done, [ ] pending
 - [x] Prisma 7.10.1 setup (prisma.config.ts, pg driver adapter)
 - [x] Initial migration (users, organizations, organization_members, workspaces)
 - [x] Prisma client exported from `@insightflow/database`
-- [ ] Enable pgvector extension (SQL migration, Phase 4)
-- [ ] Row-Level Security (later migration)
+- [x] Enable pgvector extension (SQL migration, Phase 4)
+- [x] Row-Level Security (later migration)
 
 ### Task 4/5: Auth
-- [ ] 4.1 RefreshToken model + migration
-- [ ] 4.2 Password hashing (Argon2id)
-- [ ] 4.3 JWT access tokens
-- [ ] 4.4 Register / login endpoints
+- [x] 4.1 RefreshToken model + migration
+- [x] 4.2 Password hashing (Argon2id)
+- [x] 4.3 JWT access tokens
+- [x] 4.4 Register / login endpoints
 - [ ] 4.5 Refresh token rotation + logout
 - [ ] 4.6 Auth middleware + `GET /auth/me`
 - [ ] 4.7 Auth tests

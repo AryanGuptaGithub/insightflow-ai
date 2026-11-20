@@ -18,7 +18,7 @@ export const authService = {
     async register(input: RegisterInput){
         const existing = await authRepository.findUserByEmail(input.email);
         if(existing){
-            throw new AppError(409, "EMAIL_TAKEN", "An account with this email already exist");
+            throw new AppError(409, "EMAIL_TAKEN", "An account with this email already exists");
         }
         const passwordHash = await hashPassword(input.password);
         const user = await authRepository.createUser({

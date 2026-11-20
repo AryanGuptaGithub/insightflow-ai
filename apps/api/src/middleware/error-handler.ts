@@ -24,7 +24,7 @@ export function errorHandler(
         res.status(err.statusCode).json(body);
         return;
     }
-
+    console.error("UNHANDLED: ", err);
     logger.error({err}, "Unhandled error");
     const body: ApiError = {
         success: false,
