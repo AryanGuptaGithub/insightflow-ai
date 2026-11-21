@@ -1,6 +1,7 @@
 
 
 export * from "./auth";
+export * from "./organisation";
 
 export interface ApiSuccess<T>{
     success: true;

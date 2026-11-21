@@ -7,6 +7,7 @@ import {logger} from "./config/logger";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler";
 import { timeStamp } from "console";
 import cookieParser from "cookie-parser";
+import { organizationsRouter } from "./modules/organizations/organizations.routes";
 
 
 import {authRouter} from "./modules/auth/auth.routes";
@@ -31,6 +32,7 @@ app.use(
 app.use(cookieParser());
 
 app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/organizations", organizationsRouter);
 
 
 app.get("/api/v1/health", (_req, res) => {
