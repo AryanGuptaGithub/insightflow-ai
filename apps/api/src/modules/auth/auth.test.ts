@@ -131,3 +131,30 @@ describe("refresh tokens", () => {
   });
 });
 
+
+
+describe("GET /api/v1/auth/me", () => {
+  it("returns the current user with a valid token", async () => {
+    const reg = await request(app).post("/api/v1/auth/register").send(user);
+    const res = await request(app).get("/api/v1/auth/me").set("Authorization", `Bearer ${reg.body.data.accessToken}`);
+    expect(res.status).toBe(200);
+    expect(res.body.data.email).toBe(user.email);
+  });
+
+  it("rejects a missing token", async () => {
+    const res = await request(app).get("/api/v1/auth/me");
+    expect(res.status).toBe(401);
+  });
+
+  it("reject a bad token", async () => {
+    const res = await request(app).get("/api/v1/auth/me").set("Authorzation", "Bearer nope");
+    expect(res.status).toBe(401);
+  });
+
+  it("reject a bad token", async () => {
+    const res = await request(app).get("/api/v1/auth/me").set("Authorization", "Bearer nope");
+    expect(res.status).toBe(401);
+  })
+
+})
+

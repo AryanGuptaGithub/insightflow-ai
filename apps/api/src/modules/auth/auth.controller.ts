@@ -64,8 +64,12 @@ export const authController = {
         await authService.logout(req.cookies?.[REFRESH_COOKIE]);
         res.clearCookie(REFRESH_COOKIE, { path: "/api/v1/auth"});
         res.status(200).json({ success: true, message: "Logged out", data: null});
-    }
+    },
 
+    async me(req: Request, res: Response): Promise<void> {
+        const user = await authService.me(req.userId!);
+        res.status(200).json({ success: true, message: "Current user", data: user});
+    },
 
 
 }

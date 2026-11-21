@@ -84,6 +84,13 @@ export const authService = {
         if (stored) await authRepository.revokeFamily(stored.familyId);
     },
 
+    async me(userId: string){
+        const user = await authRepository.findUserById(userId);
+        if(!user) throw unauthorized("User no longer exists");
+        return toPublicUser(user);
+    }
+
+    
 
 };
 
