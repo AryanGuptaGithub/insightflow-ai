@@ -1,7 +1,7 @@
 
 import {  randomBytes } from "node:crypto";
 import { organizationsRepository } from "./organizations.repository";
-import { notFound } from "../../utils/errors";
+import { AppError, forbidden, notFound } from "../../utils/errors";
 
 
 const slugify = (name: string): string => 
@@ -36,7 +36,62 @@ export const organizationsService = {
         const org = await organizationsRepository.findById(id);
         if(!org) throw notFound("Organization not found");
         return { id: org.id, name: org.name, slug: org.slug, role};
-    }
+    },
+
+    async listMembers(organizationId: string){
+        const rows = await organizationsRepository.listMembers(organizationId);
+        return rows.map((m) => ({ userId: m.user.id, name: m.user.name, email: m.user.email, role: m.role }));
+    },
+
+    async addMember(
+    organizationId: string,
+    actorRole: string,
+    input: { email: string; role: "ADMIN" | "MEMBER" | "VIEWER" },
+  ) {
+    const user = await organizationsRepository.findUserByEmail(input.email);
+    if (!user) throw notFound("No user with that email");
+    const existing = await organizationsRepository.findMembership(user.id, organizationId);
+    if (existing) throw new AppError(409, "ALREADY_MEMBER", "User is already a member");
+    const m = await organizationsRepository.addMember({ organizationId, userId: user.id, role: input.role });
+    return { userId: user.id, email: user.email, role: m.role };
+  },
+
+
+    async changeRole(
+        organizationId: string,
+        actorRole: string,
+        targetUserId: string,
+        role: "OWNER" | "ADMIN" | "MEMBER" | "VIEWER",
+    ) {
+        const target = await organizationsRepository.findMembership(targetUserId, organizationId);
+        if(!target) throw notFound("Member not found");
+        if((target.role === "OWNER" || role === "OWNER") && actorRole !== "OWNER"){
+            throw forbidden("Only an owner can change owner roles");
+        }
+        if(target.role === "OWNER" && role !== "OWNER"){
+            if((await organizationsRepository.countOwners(organizationId)) <= 1){
+                throw new AppError(409, "LAST OWNER", "An organization must keep at least one owner");
+            }
+        }
+        const m = await organizationsRepository.updateMemberRole(organizationId, targetUserId, role);
+        return { userId: targetUserId, role: m.role};
+    },
+
+    async removeMember(organizationId: string, actorId: string, actorRole: string, targetUserId: string) {
+        const target = await organizationsRepository.findMembership(targetUserId, organizationId);
+        if(!target) throw notFound("Member not found");
+        const isSelf = actorId === targetUserId;
+        if(!isSelf && actorRole !== "OWNER" && actorRole !== "ADMIN")  throw forbidden();
+        if(target.role === "OWNER"){
+            if(!isSelf && actorRole !== "OWNER") throw forbidden("Only an owner can remove an owner");
+            if((await organizationsRepository.countOwners(organizationId)) <= 1){
+                throw new AppError(409, "LAST OWNER", "AN organization must keep at least one owner");
+            }
+        }
+        await organizationsRepository.removeMember(organizationId, targetUserId);
+    },
+    
+
 
 };
 

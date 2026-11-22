@@ -87,3 +87,80 @@ describe("organization access", () => {
   });
 });
 
+describe("members", () => {
+  async function setup() {
+    const a = await registerUser("a@example.com");
+    await registerUser("b@example.com");
+    const org = await request(app)
+      .post("/api/v1/organizations")
+      .set("Authorization", `Bearer ${a}`)
+      .send({ name: "Org A" });
+    return { a, orgId: org.body.data.id as string };
+  }
+
+  it("lets an owner add a member and lists both", async () => {
+    const { a, orgId } = await setup();
+    const add = await request(app)
+      .post(`/api/v1/organizations/${orgId}/members`)
+      .set("Authorization", `Bearer ${a}`)
+      .send({ email: "b@example.com", role: "MEMBER" });
+    expect(add.status).toBe(201);
+    const list = await request(app)
+      .get(`/api/v1/organizations/${orgId}/members`)
+      .set("Authorization", `Bearer ${a}`);
+    expect(list.body.data).toHaveLength(2);
+  });
+
+  it("rejects adding the same member twice with 409", async () => {
+    const { a, orgId } = await setup();
+    const body = { email: "b@example.com", role: "MEMBER" };
+    await request(app).post(`/api/v1/organizations/${orgId}/members`).set("Authorization", `Bearer ${a}`).send(body);
+    const again = await request(app)
+      .post(`/api/v1/organizations/${orgId}/members`)
+      .set("Authorization", `Bearer ${a}`)
+      .send(body);
+    expect(again.status).toBe(409);
+  });
+
+  it("forbids a plain member from adding members (403)", async () => {
+    const { a, orgId } = await setup();
+    await request(app)
+      .post(`/api/v1/organizations/${orgId}/members`)
+      .set("Authorization", `Bearer ${a}`)
+      .send({ email: "b@example.com", role: "MEMBER" });
+    const login = await request(app)
+      .post("/api/v1/auth/login")
+      .send({ email: "b@example.com", password: "password123" });
+    const bToken = login.body.data.accessToken as string;
+    await registerUser("c@example.com");
+    const res = await request(app)
+      .post(`/api/v1/organizations/${orgId}/members`)
+      .set("Authorization", `Bearer ${bToken}`)
+      .send({ email: "c@example.com", role: "VIEWER" });
+    expect(res.status).toBe(403);
+  });
+
+  it("returns 404 when a non-member lists another tenant's members", async () => {
+    const { orgId } = await setup();
+    const c = await registerUser("c@example.com");
+    const res = await request(app)
+      .get(`/api/v1/organizations/${orgId}/members`)
+      .set("Authorization", `Bearer ${c}`);
+    expect(res.status).toBe(404);
+  });
+
+  it("protects the last owner from demotion and removal", async () => {
+    const { a, orgId } = await setup();
+    const me = await request(app).get("/api/v1/auth/me").set("Authorization", `Bearer ${a}`);
+    const myId = me.body.data.id as string;
+    const demote = await request(app)
+      .patch(`/api/v1/organizations/${orgId}/members/${myId}`)
+      .set("Authorization", `Bearer ${a}`)
+      .send({ role: "ADMIN" });
+    expect(demote.status).toBe(409);
+    const remove = await request(app)
+      .delete(`/api/v1/organizations/${orgId}/members/${myId}`)
+      .set("Authorization", `Bearer ${a}`);
+    expect(remove.status).toBe(409);
+  });
+});
