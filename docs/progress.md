@@ -47,14 +47,14 @@ Legend: [x] done, [ ] pending
 - [x] 4.3 JWT access tokens
 - [x] 4.4 Register / login endpoints
 - [x] 4.5 Refresh token rotation + logout
-- [ ] 4.6 Auth middleware + `GET /auth/me`
-- [ ] 4.7 Auth tests
+- [x] 4.6 Auth middleware + `GET /auth/me`
+- [x] 4.7 Auth tests
 
 ### Task 6: Organizations and workspaces
-- [ ] Organization CRUD, creator becomes OWNER
-- [ ] Membership and roles (RBAC)
-- [ ] Workspace CRUD
-- [ ] Tenant isolation checks and tests
+- [x] Organization CRUD, creator becomes OWNER
+- [x] Membership and roles (RBAC)
+- [] Workspace CRUD
+- [] Tenant isolation checks and tests
 
 **Phase 1 completion criteria:** users can register, log in, create organizations and workspaces, and only access their own resources.
 
