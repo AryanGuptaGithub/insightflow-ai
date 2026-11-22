@@ -21,6 +21,14 @@ export const organizationsRepository = {
             orderBy: { createdAt: "asc" }, 
         }),
 
+
+    findMembership: (userId: string, organizationId: string) => 
+        prisma.organizationMember.findUnique({
+            where: { userId_organizationId: { userId, organizationId }},
+        }),
+    
+    findById: (id: string) =>
+        prisma.organization.findUnique({ where: { id } }),
 };
 
 

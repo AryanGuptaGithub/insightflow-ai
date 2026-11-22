@@ -12,5 +12,10 @@ export const organizationsController = {
         const data = await organizationsService.list(req.userId!);
         res.status(200).json({ success: true, message: "Organizations retrieved", data});
     },
+
+    async get(req: Request, res: Response): Promise<void>{
+         const org = await organizationsService.get(req.organizationId!, req.memberRole!);
+        res.status(200).json({ success: true, message: "Organization retrived", data: org });
+    },
 };
 

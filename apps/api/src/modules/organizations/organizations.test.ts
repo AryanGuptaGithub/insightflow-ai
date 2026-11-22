@@ -60,5 +60,30 @@ describe("organizations", () => {
 });
 
 
+describe("organization access", () => {
+  it("lets a member read their organization", async () => {
+    const a = await registerUser("a@example.com");
+    const org = await request(app).post("/api/v1/organizations").set("Authorization", `Bearer ${a}`).send({ name: "Org A" });
+    const res = await request(app).get(`/api/v1/organizations/${org.body.data.id}`).set("Authorization", `Bearer ${a}`);
+    expect(res.status).toBe(200);
+    expect(res.body.data.role).toBe("OWNER");
+  });
 
+  it("returns 404 for another tenant's organization", async () => {
+    const a = await registerUser("a@example.com");
+    const b = await registerUser("b@example.com");
+    const org = await request(app).post("/api/v1/organizations").set("Authorization", `Bearer ${a}`).send({ name: "Org A" });
+    const res = await request(app).get(`/api/v1/organizations/${org.body.data.id}`).set("Authorization", `Bearer ${b}`);
+    expect(res.status).toBe(404);
+  });
+
+  it("returns the same 404 for a nonexistent id and a malformed id", async () => {
+    const a = await registerUser("a@example.com");
+    const missing = await request(app).get("/api/v1/organizations/00000000-0000-4000-8000-000000000000").set("Authorization", `Bearer ${a}`);
+    const bad = await request(app).get("/api/v1/organizations/not-a-uuid").set("Authorization", `Bearer ${a}`);
+    expect(missing.status).toBe(404);
+    expect(bad.status).toBe(404);
+    expect(missing.body.message).toBe(bad.body.message);
+  });
+});
 

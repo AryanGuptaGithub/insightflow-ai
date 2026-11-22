@@ -1,6 +1,7 @@
 
 import {  randomBytes } from "node:crypto";
 import { organizationsRepository } from "./organizations.repository";
+import { notFound } from "../../utils/errors";
 
 
 const slugify = (name: string): string => 
@@ -30,6 +31,13 @@ export const organizationsService = {
             role: m.role,
         }));
     },
+
+    async get(id: string, role: string){
+        const org = await organizationsRepository.findById(id);
+        if(!org) throw notFound("Organization not found");
+        return { id: org.id, name: org.name, slug: org.slug, role};
+    }
+
 };
 
 
