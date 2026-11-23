@@ -42,8 +42,10 @@ export const organizationsRepository = {
     findUserByEmail: (email: string) => 
         prisma.user.findUnique({ where: { email }}),
 
+
     addMember: (data: { organizationId: string; userId: string; role: "OWNER" | "ADMIN" | "MEMBER" | "VIEWER" }) => 
         prisma.organizationMember.create({ data }),
+
 
     updateMemberRole: (organizationId: string, userId: string, role: "OWNER" | "ADMIN" | "MEMBER" | "VIEWER" ) => 
         prisma.organizationMember.update({
@@ -51,10 +53,12 @@ export const organizationsRepository = {
             data: { role },
         }),
     
+
     removeMember: (organizationId: string, userId: string) => 
         prisma.organizationMember.delete({
             where: { userId_organizationId: { userId, organizationId } }, 
         }),
+    
     
     countOwners: (organizationId: string) => 
         prisma.organizationMember.count({ where: { organizationId, role: "OWNER" } }),

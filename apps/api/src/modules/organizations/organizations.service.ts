@@ -90,8 +90,6 @@ export const organizationsService = {
         }
         await organizationsRepository.removeMember(organizationId, targetUserId);
     },
-    
-
 
 };
 

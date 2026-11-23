@@ -163,4 +163,21 @@ describe("members", () => {
       .set("Authorization", `Bearer ${a}`);
     expect(remove.status).toBe(409);
   });
+
+
+    it("allows adding a VIEWER but rejects OWNER via add", async () => {
+    const { a, orgId } = await setup();
+    const viewer = await request(app)
+      .post(`/api/v1/organizations/${orgId}/members`)
+      .set("Authorization", `Bearer ${a}`)
+      .send({ email: "b@example.com", role: "VIEWER" });
+    expect(viewer.status).toBe(201);
+    await registerUser("c@example.com");
+    const owner = await request(app)
+      .post(`/api/v1/organizations/${orgId}/members`)
+      .set("Authorization", `Bearer ${a}`)
+      .send({ email: "c@example.com", role: "OWNER" });
+    expect(owner.status).toBe(422);
+  });
+
 });

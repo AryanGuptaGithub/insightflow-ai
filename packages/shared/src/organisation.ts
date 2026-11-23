@@ -6,7 +6,7 @@ export const createOrganizationSchema = z.object({
 
 export const addMemberSchema = z.object({
     email: z.string().trim().toLowerCase().pipe(z.email()),
-    role: z.enum(["OWNER","ADMIN", "MEMBER", "VIWER"]),
+    role: z.enum([ "MEMBER", "VIEWER"]),
 });
 
 export const updateMemberRoleSchema = z.object({
@@ -14,5 +14,14 @@ export const updateMemberRoleSchema = z.object({
 })
 
 
+export const workspaceSchema = z.object({
+    name: z.string().trim().min(2).max(100),
+    description: z.string().trim().max(500).optional(),
+});
+
+
 export type CreateOrganizationInput = z.infer<typeof createOrganizationSchema>;
+export type AddMemberInput = z.infer<typeof addMemberSchema>;
+export type WorkspaceInput = z.infer<typeof workspaceSchema>;
+
 
