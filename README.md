@@ -21,3 +21,12 @@ TypeScript, pnpm monorepo.
 - `packages/`: shared database, AI, types and config packages
 - `infrastructure/`: Docker and scripts
 - `docs/`: architecture, database, API docs and progress notes
+
+
+## Setup steps
+- pnpm install
+- docker compose up -d
+- copy .env.example to .env
+-  pnpm db:generate 
+- pnpm db:migrate 
+- pnpm test
