@@ -6,6 +6,10 @@ import { organizationsController } from "./organizations.controller";
 import { requireMembership } from "../../middleware/organization-access";
 import { requireRole } from "../../middleware/require-role";
 
+// Workspaces Routes 
+import { workspaceSchema } from "@insightflow/shared";
+import { workspacesController } from "../workspaces/workspaces.controller";
+
 
 export const organizationsRouter = Router();
 
@@ -24,3 +28,16 @@ organizationsRouter.post("/:id/members", requireMembership, requireRole("OWNER",
 organizationsRouter.patch("/:id/members/:userId", requireMembership, requireRole("OWNER", "ADMIN"), validateBody(updateMemberRoleSchema), organizationsController.changeRole);
 
 organizationsRouter.delete("/:id/members/:userId", requireMembership, organizationsController.removeMember);
+
+
+// Workspaces Routes 
+
+organizationsRouter.get("/:id/workspaces", requireMembership, workspacesController.list);
+
+organizationsRouter.post("/:id/workspaces", requireMembership, requireRole("OWNER", "ADMIN"), validateBody(workspaceSchema), workspacesController.create);
+
+organizationsRouter.get("/:id/workspaces/:workspaceId", requireMembership, workspacesController.get);
+
+organizationsRouter.patch("/:id/workspaces/:workspaceId", requireMembership, requireRole("OWNER", "ADMIN"), validateBody(workspaceSchema.partial()), workspacesController.update);
+
+organizationsRouter.delete("/:id/workspaces/:workspaceId", requireMembership, requireRole("OWNER"), workspacesController.remove)
