@@ -10,6 +10,10 @@ import { requireRole } from "../../middleware/require-role";
 import { workspaceSchema } from "@insightflow/shared";
 import { workspacesController } from "../workspaces/workspaces.controller";
 
+// ingestion 
+import { csvUpload } from "../../middleware/upload";
+import { ingestionController } from "../ingestion/ingestion.controller";
+
 
 export const organizationsRouter = Router();
 
@@ -41,3 +45,9 @@ organizationsRouter.get("/:id/workspaces/:workspaceId", requireMembership, works
 organizationsRouter.patch("/:id/workspaces/:workspaceId", requireMembership, requireRole("OWNER", "ADMIN"), validateBody(workspaceSchema.partial()), workspacesController.update);
 
 organizationsRouter.delete("/:id/workspaces/:workspaceId", requireMembership, requireRole("OWNER"), workspacesController.remove)
+
+
+// ingestions 
+
+organizationsRouter.post("/:id/workspaces/:workspaceId/ingestion/preview", requireMembership, requireRole("OWNER", "ADMIN", "MEMBER"), csvUpload, ingestionController.preview);
+
