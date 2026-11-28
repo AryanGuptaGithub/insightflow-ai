@@ -53,7 +53,7 @@ Legend: [x] done, [ ] pending
 ### Task 6: Organizations and workspaces
 - [x] Organization CRUD, creator becomes OWNER
 - [x] Membership and roles (RBAC)
-- [] Workspace CRUD
+- [x] Workspace CRUD
 - [] Tenant isolation checks and tests
 
 **Phase 1 completion criteria:** users can register, log in, create organizations and workspaces, and only access their own resources.
