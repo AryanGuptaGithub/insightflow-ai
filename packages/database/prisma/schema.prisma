@@ -4,11 +4,9 @@ generator client {
 }
 
 
-
 datasource db {
   provider = "postgresql"
 }
-
 
 
 enum OrganizationRole {
@@ -17,7 +15,6 @@ enum OrganizationRole {
   MEMBER
   VIEWER
 }
-
 
 
 model User {
@@ -32,9 +29,10 @@ model User {
   memberships     OrganizationMember[]
   refreshTokens   RefreshToken[]
 
+  createdIngestionJobs    IngestionJob[]
+
   @@map("users")
 }
-
 
 
 model Organization {
@@ -48,7 +46,6 @@ model Organization {
 
   @@map("organizations")
 }
-
 
 
 model OrganizationMember {
@@ -67,7 +64,6 @@ model OrganizationMember {
 }
 
 
-
 model Workspace {
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
@@ -77,10 +73,13 @@ model Workspace {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
+  feedbacks       Feedback[]
+  ingestionsJobs  IngestionJob[]
+  dataSources     DataSource[]
+
   @@index([organizationId])
   @@map("workspaces")
 }
-
 
 
 model RefreshToken {
@@ -99,3 +98,79 @@ model RefreshToken {
   @@map("refresh_tokens")
 
 }
+
+
+
+enum IngestionStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model DataSource {
+  id              String    @id @default(uuid()) @db.Uuid
+  workspaceId     String    @map("workspace_id") @db.Uuid
+  name            String    
+  sourceType      String    @map("source_type")
+  status          String    @default("ACTIVE")
+  createdAt       DateTime    @default(now()) @map("created_at")
+
+  workspace       Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  ingestionJobs   IngestionJob[]
+  feedback        Feedback[]
+  
+  @@index([workspaceId])
+  @@map("data_sources")
+}
+
+
+model IngestionJob {
+  id              String          @id @default(uuid()) @db.Uuid
+  workspaceId     String          @map("workspace_id") @db.Uuid
+  dataSourceId    String          @map("data_source_id") @db.Uuid
+  createdById     String          @map("created_by_id") @db.Uuid
+  fileKey         String          @map("file_key")
+  status          IngestionStatus @default(PENDING)
+  totalRows       Int             @default(0) @map("total_rows")
+  processedRows   Int             @default(0) @map("processed_rows")
+  failedRows      Int             @default(0) @map("failed_rows")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  completedAt     DateTime?       @map("completed_at")
+
+  workspace   Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  dataSource  DataSource  @relation(fields: [dataSourceId], references: [id], onDelete: Cascade)
+  createdBy   User        @relation(fields: [createdById], references: [id])
+  feedback    Feedback[]
+
+  @@index([workspaceId, createdAt])
+  @@map("ingestion_jobs")
+}
+
+
+model Feedback {
+  id            String      @id @default(uuid()) @db.Uuid
+  workspaceId   String      @map("workspace_id") @db.Uuid
+  dataSourceId  String      @map("data_source_id") @db.Uuid
+  ingestionJobId  String    @map("ingestion_job_id") @db.Uuid
+  externalId     String?    @map("external_id")
+  customerId    String?      @map("customer_id")
+  content       String      
+  contentHash   String      @map("content_hash")
+  rating        Int?
+  product       String?
+  submittedAt   DateTime?  @map("submitted_at")
+  createdAt     DateTime    @default(now()) @map("created_at")
+
+  workspace     Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  dataSource    DataSource   @relation(fields: [dataSourceId], references: [id], onDelete: Cascade)
+  ingestionJob  IngestionJob @relation(fields: [ingestionJobId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, contentHash])
+  @@index([workspaceId, submittedAt])
+  @@map("feedback")
+}
+
+
+
+
