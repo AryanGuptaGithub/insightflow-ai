@@ -13,6 +13,16 @@ describe("normalizeRow", () => {
     it("keeps formula text as plain text", () => {
         expect(normalizeRow({ feedback: "=SUM(A1)", id: "1" }, mapping)?.content).toBe("=SUM(A1)");
     });
+
+      it("returns null for empty content", () => {
+    expect(normalizeRow({ feedback: "   ", id: "1" }, mapping)).toBeNull();
+  });
+
+  it("nulls out invalid rating and date instead of failing", () => {
+    const r = normalizeRow({ feedback: "ok", id: "1", rating: "9", date: "nope" }, mapping);
+    expect(r?.rating).toBeNull();
+    expect(r?.submittedAt).toBeNull();
+  });
 });
 
 describe("hashContent", () => {
