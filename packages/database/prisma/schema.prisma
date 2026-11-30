@@ -131,6 +131,7 @@ model IngestionJob {
   dataSourceId    String          @map("data_source_id") @db.Uuid
   createdById     String          @map("created_by_id") @db.Uuid
   fileKey         String          @map("file_key")
+  mapping         Json?
   status          IngestionStatus @default(PENDING)
   totalRows       Int             @default(0) @map("total_rows")
   processedRows   Int             @default(0) @map("processed_rows")
