@@ -2,6 +2,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import request from "supertest";
 import { prisma } from "@insightflow/database";
 import { app } from "../../app";
+import { vi } from "vitest";
 
 beforeEach(async () => {
   await prisma.organization.deleteMany();
@@ -13,7 +14,22 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
+
+vi.mock("../../storage/storage", () => ({
+  storage: { put: vi.fn().mockResolvedValue(undefined), getText: vi.fn()},
+}));
+
+vi.mock("../../queues/ingestion.queue", () => ({
+      ingestionQueue: { add: vi.fn().mockResolvedValue(undefined) },
+      INGESTION_QUEUE: "ingestion", 
+}));
+
+
+
+
 const auth = (t: string) => ({ Authorization: `Bearer ${t}` });
+
+
 
 async function registerUser(email: string): Promise<string> {
   const res = await request(app)
@@ -118,5 +134,57 @@ describe("CSV preview", () => {
       .attach("file", Buffer.from(CSV), { filename: "data.csv", contentType: "text/csv" });
     expect(res.status).toBe(404);
     expect(orgId).toBeTruthy();
+  });
+});
+
+
+
+
+const upUrl = (orgId: string, wsId: string) =>
+  `/api/v1/organizations/${orgId}/workspaces/${wsId}/ingestion/upload`;
+
+describe("CSV upload", () => {
+  it("accepts a valid upload and creates a pending job", async () => {
+    const { token, orgId, wsId } = await setup();
+    const res = await request(app)
+      .post(upUrl(orgId, wsId))
+      .set(auth(token))
+      .field("mapping", JSON.stringify({ content: "feedback", externalId: "external_id" }))
+      .attach("file", Buffer.from(CSV), { filename: "data.csv", contentType: "text/csv" });
+    expect(res.status).toBe(202);
+    expect(res.body.data.status).toBe("PENDING");
+    const job = await prisma.ingestionJob.findUnique({ where: { id: res.body.data.jobId } });
+    expect(job?.workspaceId).toBe(wsId);
+  });
+
+  it("rejects a mapping that names a missing column", async () => {
+    const { token, orgId, wsId } = await setup();
+    const res = await request(app)
+      .post(upUrl(orgId, wsId))
+      .set(auth(token))
+      .field("mapping", JSON.stringify({ content: "nope" }))
+      .attach("file", Buffer.from(CSV), { filename: "data.csv", contentType: "text/csv" });
+    expect(res.status).toBe(422);
+  });
+
+  it("rejects a missing or invalid mapping", async () => {
+    const { token, orgId, wsId } = await setup();
+    const res = await request(app)
+      .post(upUrl(orgId, wsId))
+      .set(auth(token))
+      .attach("file", Buffer.from(CSV), { filename: "data.csv", contentType: "text/csv" });
+    expect(res.status).toBe(422);
+  });
+
+  it("returns 404 for another tenant's workspace", async () => {
+    const { wsId } = await setup();
+    const other = await registerUser("b@example.com");
+    const otherOrg = await request(app).post("/api/v1/organizations").set(auth(other)).send({ name: "Org B" });
+    const res = await request(app)
+      .post(upUrl(otherOrg.body.data.id as string, wsId))
+      .set(auth(other))
+      .field("mapping", JSON.stringify({ content: "feedback" }))
+      .attach("file", Buffer.from(CSV), { filename: "data.csv", contentType: "text/csv" });
+    expect(res.status).toBe(404);
   });
 });
