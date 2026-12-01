@@ -52,3 +52,13 @@ organizationsRouter.delete("/:id/workspaces/:workspaceId", requireMembership, re
 organizationsRouter.post("/:id/workspaces/:workspaceId/ingestion/preview", requireMembership, requireRole("OWNER", "ADMIN", "MEMBER"), csvUpload, ingestionController.preview);
 
 organizationsRouter.post("/:id/workspaces/:workspaceId/ingestion/upload", requireMembership, requireRole("OWNER", "ADMIN", "MEMBER"), csvUpload, ingestionController.upload, );
+
+
+
+const ing = "/:id/workspaces/:workspaceId/ingestion";
+
+organizationsRouter.get(ing, requireMembership, ingestionController.list);
+
+organizationsRouter.get(`${ing}/:jobId`, requireMembership, ingestionController.get);
+
+organizationsRouter.post(`${ing}/:jobId/retry`, requireMembership, requireRole("OWNER", "ADMIN", "MEMBER"), ingestionController.retry);

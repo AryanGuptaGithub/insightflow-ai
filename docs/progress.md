@@ -54,15 +54,15 @@ Legend: [x] done, [ ] pending
 - [x] Organization CRUD, creator becomes OWNER
 - [x] Membership and roles (RBAC)
 - [x] Workspace CRUD
-- [] Tenant isolation checks and tests
+- [x] Tenant isolation checks and tests
 
 **Phase 1 completion criteria:** users can register, log in, create organizations and workspaces, and only access their own resources.
 
 ---
 
 ## Phases 2 to 6 (not started)
-- [ ] Phase 2: CSV Ingestion
-- [ ] Phase 3: Multi-Provider AI Integration
+- [x] Phase 2: CSV Ingestion
+- [] Phase 3: Multi-Provider AI Integration
 - [ ] Phase 4: Intelligence Engine
 - [ ] Phase 5: Frontend Dashboard and AI Assistant (includes Next.js setup)
 - [ ] Phase 6: Testing and Production Deployment

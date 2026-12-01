@@ -8,9 +8,23 @@ import { columnMappingSchema } from "@insightflow/shared";
 import { storage } from "../../storage/storage";
 import { ingestionQueue } from "../../queues/ingestion.queue";
 
+import { isUuid } from "../../utils/uuid";
+import { notFound } from "../../utils/errors";
+import { ingestionRepository } from "./ingestion.repository";
 
 
-
+const toPublicJob = (j: {
+  id: string; status: string; totalRows: number; processedRows: number;
+  failedRows: number; createdAt: Date; completedAt: Date | null;
+}) => ({
+  id: j.id,
+  status: j.status,
+  totalRows: j.totalRows,
+  processedRows: j.processedRows,
+  failedRows: j.failedRows,
+  createdAt: j.createdAt,
+  completedAt: j.completedAt,
+});
 
 export const ingestionService = {
     preview(buffer: Buffer){
@@ -67,6 +81,37 @@ export const ingestionService = {
 
     await ingestionQueue.add("process-csv", { ingestionJobId: job.id }, { jobId: job.id });
     return { jobId: job.id, status: job.status };
+  },
+
+
+
+
+    async list(workspaceId: string, page: number, limit: number) {
+    const [rows, total] = await ingestionRepository.list(workspaceId, (page - 1) * limit, limit);
+    return { rows: rows.map(toPublicJob), meta: { page, limit, total } };
+  },
+
+
+  
+  async get(jobId: string, workspaceId: string) {
+    if (!isUuid(jobId)) throw notFound("Ingestion job not found");
+    const job = await ingestionRepository.findInWorkspace(jobId, workspaceId);
+    if (!job) throw notFound("Ingestion job not found");
+    return toPublicJob(job);
+  },
+
+
+
+  async retry(jobId: string, workspaceId: string) {
+    if (!isUuid(jobId)) throw notFound("Ingestion job not found");
+    const job = await ingestionRepository.findInWorkspace(jobId, workspaceId);
+    if (!job) throw notFound("Ingestion job not found");
+    if (job.status !== "FAILED") {
+      throw new AppError(409, "NOT_RETRYABLE", "Only failed jobs can be retried");
+    }
+    await ingestionRepository.reset(job.id);
+    await ingestionQueue.add("process-csv", { ingestionJobId: job.id }, { jobId: `${job.id}-retry-${Date.now()}` });
+    return { jobId: job.id, status: "PENDING" as const };
   },
 };
 
