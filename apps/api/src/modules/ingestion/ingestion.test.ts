@@ -188,3 +188,88 @@ describe("CSV upload", () => {
     expect(res.status).toBe(404);
   });
 });
+
+
+const jobsUrl = (orgId: string, wsId: string) =>
+  `/api/v1/organizations/${orgId}/workspaces/${wsId}/ingestion`;
+
+async function uploadOne(token: string, orgId: string, wsId: string): Promise<string> {
+  const res = await request(app)
+    .post(upUrl(orgId, wsId))
+    .set(auth(token))
+    .field("mapping", JSON.stringify({ content: "feedback" }))
+    .attach("file", Buffer.from(CSV), { filename: "data.csv", contentType: "text/csv" });
+  expect(res.status).toBe(202);
+  return res.body.data.jobId as string;
+}
+
+describe("ingestion jobs", () => {
+  it("lists jobs newest first with pagination meta", async () => {
+    const { token, orgId, wsId } = await setup();
+    await uploadOne(token, orgId, wsId);
+    const second = await uploadOne(token, orgId, wsId);
+    const res = await request(app).get(`${jobsUrl(orgId, wsId)}?limit=1`).set(auth(token));
+    expect(res.status).toBe(200);
+    expect(res.body.data).toHaveLength(1);
+    expect(res.body.data[0].id).toBe(second);
+    expect(res.body.meta.total).toBe(2);
+  });
+
+  it("gets one job and hides internal fields", async () => {
+    const { token, orgId, wsId } = await setup();
+    const id = await uploadOne(token, orgId, wsId);
+    const res = await request(app).get(`${jobsUrl(orgId, wsId)}/${id}`).set(auth(token));
+    expect(res.status).toBe(200);
+    expect(res.body.data.status).toBe("PENDING");
+    expect(JSON.stringify(res.body)).not.toContain("fileKey");
+  });
+
+  it("returns 404 for a malformed or unknown job id", async () => {
+    const { token, orgId, wsId } = await setup();
+    const bad = await request(app).get(`${jobsUrl(orgId, wsId)}/not-a-uuid`).set(auth(token));
+    const missing = await request(app)
+      .get(`${jobsUrl(orgId, wsId)}/00000000-0000-4000-8000-000000000000`)
+      .set(auth(token));
+    expect(bad.status).toBe(404);
+    expect(missing.status).toBe(404);
+  });
+
+  it("does not expose another workspace's job", async () => {
+    const { token, orgId, wsId } = await setup();
+    const id = await uploadOne(token, orgId, wsId);
+    const ws2 = await request(app)
+      .post(`/api/v1/organizations/${orgId}/workspaces`)
+      .set(auth(token))
+      .send({ name: "Other" });
+    const res = await request(app)
+      .get(`${jobsUrl(orgId, ws2.body.data.id as string)}/${id}`)
+      .set(auth(token));
+    expect(res.status).toBe(404);
+  });
+
+  it("only retries FAILED jobs", async () => {
+    const { token, orgId, wsId } = await setup();
+    const id = await uploadOne(token, orgId, wsId);
+    const pending = await request(app).post(`${jobsUrl(orgId, wsId)}/${id}/retry`).set(auth(token));
+    expect(pending.status).toBe(409);
+    await prisma.ingestionJob.update({ where: { id }, data: { status: "FAILED" } });
+    const failed = await request(app).post(`${jobsUrl(orgId, wsId)}/${id}/retry`).set(auth(token));
+    expect(failed.status).toBe(202);
+    const job = await prisma.ingestionJob.findUnique({ where: { id } });
+    expect(job?.status).toBe("PENDING");
+  });
+
+  it("lets a viewer read but not retry", async () => {
+    const { token, orgId, wsId } = await setup();
+    const id = await uploadOne(token, orgId, wsId);
+    const viewer = await registerUser("v@example.com");
+    await request(app)
+      .post(`/api/v1/organizations/${orgId}/members`)
+      .set(auth(token))
+      .send({ email: "v@example.com", role: "VIEWER" });
+    const read = await request(app).get(`${jobsUrl(orgId, wsId)}/${id}`).set(auth(viewer));
+    const retry = await request(app).post(`${jobsUrl(orgId, wsId)}/${id}/retry`).set(auth(viewer));
+    expect(read.status).toBe(200);
+    expect(retry.status).toBe(403);
+  });
+});

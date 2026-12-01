@@ -8,8 +8,9 @@ import { app } from "../../app";
 const user = { name: "Test User", email: "test@example.com", password: "password123" }
 
 beforeEach(async () => {
-    await prisma.refreshToken.deleteMany();
-    await prisma.user.deleteMany();
+  await prisma.organization.deleteMany();
+  await prisma.refreshToken.deleteMany();
+  await prisma.user.deleteMany();
 });
 
 
