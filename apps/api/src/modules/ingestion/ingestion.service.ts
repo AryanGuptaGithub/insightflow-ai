@@ -14,16 +14,25 @@ import { ingestionRepository } from "./ingestion.repository";
 
 
 const toPublicJob = (j: {
-  id: string; status: string; totalRows: number; processedRows: number;
-  failedRows: number; createdAt: Date; completedAt: Date | null;
+  id: string; 
+  status: string; 
+  totalRows: number; 
+  processedRows: number;
+  failedRows: number; 
+  duplicateRows: number;
+  createdAt: Date; 
+  completedAt: Date | null;
+  
 }) => ({
   id: j.id,
   status: j.status,
   totalRows: j.totalRows,
   processedRows: j.processedRows,
   failedRows: j.failedRows,
+  duplicateRows: j.duplicateRows,
   createdAt: j.createdAt,
   completedAt: j.completedAt,
+  
 });
 
 export const ingestionService = {

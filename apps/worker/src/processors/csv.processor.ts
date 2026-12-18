@@ -15,6 +15,10 @@ const s3 = new S3Client({
 
 const BATCH = 500;
 
+
+
+
+
 export async function processCsvJob(ingestionJobId: string): Promise<void> {
   const job = await prisma.ingestionJob.findUnique({ where: { id: ingestionJobId } });
   if (!job) throw new Error(`Ingestion job ${ingestionJobId} not found`);
@@ -33,6 +37,7 @@ export async function processCsvJob(ingestionJobId: string): Promise<void> {
   const mapping = job.mapping as ColumnMapping;
     let failed = 0;
     let processed = 0;
+    let valid = 0;
     let batch: Prisma.FeedbackCreateManyInput[] = [];
 
   const flush = async () => {
@@ -45,6 +50,7 @@ export async function processCsvJob(ingestionJobId: string): Promise<void> {
   for (const raw of rows) {
     const n = normalizeRow(raw, mapping);
     if (!n) { failed++; continue; }
+    valid++;
     batch.push({
       workspaceId: job.workspaceId,
       dataSourceId: job.dataSourceId,
@@ -62,6 +68,7 @@ export async function processCsvJob(ingestionJobId: string): Promise<void> {
       totalRows: rows.length,
       processedRows: processed,
       failedRows: failed,
+      duplicateRows: valid - processed,
       completedAt: new Date(),
     },
   });

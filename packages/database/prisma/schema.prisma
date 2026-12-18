@@ -136,6 +136,7 @@ model IngestionJob {
   totalRows       Int             @default(0) @map("total_rows")
   processedRows   Int             @default(0) @map("processed_rows")
   failedRows      Int             @default(0) @map("failed_rows")
+  duplicateRows   Int             @default(0) @map("duplicate_rows")
   createdAt       DateTime        @default(now()) @map("created_at")
   completedAt     DateTime?       @map("completed_at")
 
